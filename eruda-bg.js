@@ -10,10 +10,9 @@
      'ファイル名.jpg' か、サムネ付きなら {d:'大きい画像', t:'小さい画像'}。
      https:// から始まるURLも書けます。 */
   var DEFAULTS = [
-    // 'sample1.jpg',
-    // 'sample2.jpg',
-    // {d: 'big/sample3.jpg', t: 'thumb/sample3.jpg'},
-    // 'https://example.com/foo.jpg',
+    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_5932.webp',
+    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_5933.webp',
+    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_7060.jpeg'
   ];
   /* ============================================================= */
 
