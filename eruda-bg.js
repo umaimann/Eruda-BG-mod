@@ -10,9 +10,9 @@
      'ファイル名.jpg' か、サムネ付きなら {d:'大きい画像', t:'小さい画像'}。
      https:// から始まるURLも書けます。 */
   var DEFAULTS = [
-    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_5932.webp',
-    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_5933.webp',
-    'https://raw.githubusercontent.com/umaimann/Eruda-BG-mod/refs/heads/main/IMG_7060.jpeg'
+    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_5932.webp',
+    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_5933.webp',
+    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_7060.jpeg'
   ];
   /* ============================================================= */
 
@@ -87,7 +87,7 @@
   ap();
   if (S.cur) getImg(S.cur).then(function (d) { if (d) { img = d; ap(); } }).catch(function () {});
 
-  var h = '<div style="padding:12px;line-height:2.2">' +
+  var h = '<div style="padding:12px 12px 80px;line-height:2.2">' +
     '<b>Add image</b><br><input type=file accept="image/*" multiple class=f><br>' +
     '<input class=u placeholder=URL style="width:50%"> <button class=ub>Add URL</button><hr>' +
     '<b>Library</b> <button class=no>No background</button><div class=L></div><hr>' +
@@ -112,6 +112,7 @@
     this._$el = e;
     e.html(h);
     var r = e[0], L = r.querySelector('.L');
+    r.style.cssText += ';overflow-y:auto;-webkit-overflow-scrolling:touch;height:100%;box-sizing:border-box;touch-action:pan-y';
 
     function sy() {
       r.querySelectorAll('[data-t]').forEach(function (x) { x.checked = !!S.t[x.dataset.t]; });
