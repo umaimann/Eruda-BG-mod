@@ -1,0 +1,1 @@
+javascript:(function(){function L(u,f){var s=document.createElement('script');s.src=u;s.onload=f;s.onerror=function(){alert('load failed: '+u)};document.body.appendChild(s)}function G(){eruda.init({useShadowDom:false});L('https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/eruda-bg.js')}window.eruda?G():L('//cdn.jsdelivr.net/npm/eruda',G)})();
