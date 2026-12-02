@@ -28,7 +28,8 @@
   var T = ['console', 'elements', 'network', 'resources', 'sources', 'info', 'snippets', 'settings'];
   var def = function () {
     return { t: { console: 1 }, bri: 100, op: 100, fit: 'cover', pos: 'center',
-             rep: 0, row: 1, rc: 'w', ra: 60, tx: '', cur: 0 };
+             rep: 0, row: 1, rc: 'w', ra: 60, tx: '', cur: 0,
+             pw: 1, po: 50, pm: 'light' };
   };
   var S = def(), img = '';
   try { S = Object.assign(def(), JSON.parse(localStorage.getItem(K))); } catch (e) {}
@@ -82,9 +83,83 @@
     }
     if (S.op < 100) o += '.eruda-dev-tools{opacity:' + S.op / 100 + ' !important}';
     st.textContent = o;
+    tr();
   }
 
+  /* ===== 白いパーツの半透明化 ===================================
+     各タブの中の要素の背景色を調べて、明るい色なら不透明度を下げます。
+     (上のタブ列は対象外。Consoleのログ行は別設定) */
+  var SG = '', Q = new Map(), sch = 0;
+  var root = function () { return document.querySelector('.eruda-dev-tools'); };
+  var active = function () { return !!(img && S.pw); };
+  function tabOf(el) {
+    var t = el.closest('.eruda-tool');
+    if (!t) return '';
+    for (var i = 0; i < T.length; i++) if (t.classList.contains('eruda-' + T[i])) return T[i];
+    return '';
+  }
+  function rs0(el) {
+    var iv = el.getAttribute('data-ebgi');
+    if (iv) el.style.backgroundColor = iv; else el.style.removeProperty('background-color');
+  }
+  function un(el) { rs0(el); el.removeAttribute('data-ebgo'); el.removeAttribute('data-ebgi'); }
+  function pr(el, fresh) {
+    if (el.nodeType != 1 || el.classList.contains('eruda-tool')) return;
+    var n = tabOf(el), o = el.getAttribute('data-ebgo');
+    var ok = active() && n && S.t[n] &&
+      !(n == 'console' && S.row && el.closest('.eruda-log-item:not(.eruda-error):not(.eruda-warn)'));
+    if (!ok) { if (o != null) un(el); return; }
+    if (fresh || o == null) {
+      if (o != null) rs0(el);
+      var m = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,\/]+([\d.]+)(%?))?/.exec(getComputedStyle(el).backgroundColor);
+      var a = m ? (m[4] == null ? 1 : (m[5] ? m[4] / 100 : +m[4])) : 0;
+      var L = m ? (.299 * m[1] + .587 * m[2] + .114 * m[3]) / 255 : 0;
+      if (!m || a < .01 || (S.pm != 'all' && L < .72)) { if (o != null) un(el); return; }
+      if (o == null) el.setAttribute('data-ebgi', el.style.backgroundColor);
+      o = [m[1], m[2], m[3], a].join(',');
+      el.setAttribute('data-ebgo', o);
+    }
+    var p = o.split(',');
+    el.style.setProperty('background-color',
+      'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + (p[3] * S.po / 100).toFixed(3) + ')', 'important');
+  }
+  function tr() {
+    var d = root();
+    if (!d) return;
+    var sg = [active(), S.pm, S.row, JSON.stringify(S.t)].join('|');
+    if (sg != SG) {
+      SG = sg;
+      d.querySelectorAll('.eruda-tool *').forEach(function (el) { pr(el, 1); });
+    } else {
+      d.querySelectorAll('[data-ebgo]').forEach(function (el) { pr(el, 0); });
+    }
+  }
+  function fl() {
+    sch = 0;
+    Q.forEach(function (deep, el) {
+      if (!el.isConnected) return;
+      pr(el, 1);
+      if (deep) el.querySelectorAll('*').forEach(function (c) { pr(c, 0); });
+    });
+    Q.clear();
+  }
+  var mo = new MutationObserver(function (ms) {
+    if (!active()) return;
+    ms.forEach(function (m) {
+      if (m.type == 'attributes') { if (!Q.has(m.target)) Q.set(m.target, 0); }
+      else m.addedNodes.forEach(function (n) { if (n.nodeType == 1) Q.set(n, 1); });
+    });
+    if (!sch && Q.size) { sch = 1; requestAnimationFrame(fl); }
+  });
+  function ob() {
+    var d = root();
+    if (d) mo.observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    else setTimeout(ob, 500);
+  }
+  /* ============================================================= */
+
   ap();
+  ob();
   if (S.cur) getImg(S.cur).then(function (d) { if (d) { img = d; ap(); } }).catch(function () {});
 
   var h = '<div style="padding:12px 12px 80px;line-height:2.2">' +
@@ -96,10 +171,13 @@
       return '<label style="margin-right:10px"><input type=checkbox data-t=' + n + '>' + n + '</label>';
     }).join('') +
     '<hr>Brightness <input type=range min=0 max=200 data-k=bri> <span data-v=bri></span>' +
-    '<br>Panel opacity <input type=range min=20 max=100 data-k=op> <span data-v=op></span>' +
+    '<br>DevTools opacity <input type=range min=20 max=100 data-k=op> <span data-v=op></span>' +
     '<br>Fit <select data-k=fit><option>cover<option>contain<option>stretch<option>auto</select>' +
     ' Pos <select data-k=pos><option>center<option>top<option>bottom<option>left<option>right</select>' +
     ' <label><input type=checkbox data-k=rep>repeat</label><hr>' +
+    '<b>White panels</b><br><label><input type=checkbox data-k=pw>translucent</label>' +
+    ' opacity <input type=range min=0 max=100 data-k=po> <span data-v=po></span>' +
+    '<br>Target <select data-k=pm><option value=light>light colors<option value=all>all colors</select><hr>' +
     '<b>Console rows</b><br><label><input type=checkbox data-k=row>row bg</label>' +
     ' <select data-k=rc><option value=w>white<option value=b>black</select>' +
     ' <input type=range min=0 max=100 data-k=ra> <span data-v=ra></span>' +
