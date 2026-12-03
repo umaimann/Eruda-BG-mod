@@ -1,24 +1,30 @@
-/* eruda-bg.js : Eruda に「BG」タブ(背景画像ライブラリ)を追加するプラグイン
-   ブックマークレット側で eruda.init() を呼んだあとに読み込まれる前提です。 */
 (function () {
   if (window.__ebgLoaded) return;
   if (!window.eruda) { alert('eruda is not loaded'); return; }
   window.__ebgLoaded = 1;
 
-  /* ===== デフォルト画像の設定 ===================================
-     このファイルと同じ場所の images/ フォルダを基準にします。
-     'ファイル名.jpg' か、サムネ付きなら {d:'大きい画像', t:'小さい画像'}。
-     https:// から始まるURLも書けます。 */
+  var IMG_BASE = 'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/';
   var DEFAULTS = [
-    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_5932.webp',
-    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_5933.webp',
-    'https://cdn.jsdelivr.net/gh/umaimann/Eruda-BG-mod@main/IMG_7060.jpeg'
+    'IMG_4360.jpeg',
+    'IMG_4361.jpeg',
+    'IMG_4362.jpeg',
+    'IMG_4418.jpeg',
+    'IMG_4420.jpeg',
+    'IMG_4573.jpeg',
+    'IMG_5096.jpeg',
+    'IMG_5271.jpeg',
+    'IMG_5408.jpeg',
+    'IMG_5422.jpeg',
+    'IMG_5604.jpeg',
+    'IMG_5861.jpeg',
+    'IMG_5932.webp',
+    'IMG_5933.webp',
+    'IMG_5936.webp',
+    'IMG_6475.jpeg',
+    'IMG_7060.jpeg'
   ];
-  /* ============================================================= */
 
-  var SRC = (document.currentScript && document.currentScript.src) || '';
-  var BASE = SRC.replace(/[^\/]*$/, '') + 'images/';
-  var fix = function (u) { return /^(https?:|data:|\/\/)/.test(u) ? u : BASE + u; };
+  var fix = function (u) { return /^(https?:|data:|\/\/)/.test(u) ? u : IMG_BASE + u; };
   var DL = DEFAULTS.map(function (x) {
     if (typeof x == 'string') x = { d: x };
     return { d: fix(x.d), t: fix(x.t || x.d) };
@@ -39,7 +45,6 @@
   document.head.appendChild(st);
   var P = function (n) { return '.eruda-tool.eruda-' + n; };
 
-  /* IndexedDB(端末から追加した画像の保存先) */
   function q(mode, f) {
     return new Promise(function (res, rej) {
       var o = indexedDB.open('ebg4', 1);
@@ -61,7 +66,6 @@
     return q('readonly', function (s) { return s.get(id); }).then(function (x) { return x && x.d; });
   }
 
-  /* 背景CSSを組み立てて反映 */
   function ap() {
     var a = T.filter(function (n) { return S.t && S.t[n]; }), o = '';
     if (img && a.length) {
@@ -86,9 +90,6 @@
     tr();
   }
 
-  /* ===== 白いパーツの半透明化 ===================================
-     各タブの中の要素の背景色を調べて、明るい色なら不透明度を下げます。
-     (上のタブ列は対象外。Consoleのログ行は別設定) */
   var SG = '', Q = new Map(), sch = 0;
   var root = function () { return document.querySelector('.eruda-dev-tools'); };
   var active = function () { return !!(img && S.pw); };
@@ -156,7 +157,6 @@
     if (d) mo.observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     else setTimeout(ob, 500);
   }
-  /* ============================================================= */
 
   ap();
   ob();
